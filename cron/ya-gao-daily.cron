@@ -1,0 +1,4 @@
+# Ya Gao daily JobSpy search; host cron timezone: Europe/Helsinki.
+# BEGIN jobspy-ya-gao-daily
+0 9 * * * /bin/sh /home/kai/work/job/jobspy/scripts/run_daily_job_search.sh >> /home/kai/work/job/jobspy/output/ya-gao-daily/cron.log 2>&1
+# END jobspy-ya-gao-daily
