@@ -558,6 +558,13 @@
   "workers": 1,
   "search_timeout_seconds": 60,
   "search_pause_seconds": 5,
+  "linkedin_rate_control": {
+    "search_timeout_seconds": 75,
+    "minimum_request_interval_seconds": 5,
+    "description_cache_hours": 24,
+    "fallback_cooldown_seconds": 300,
+    "consecutive_429_limit": 3
+  },
   "max_new_issues": 10,
   "linear": {
     "team_id": "9990f1c3-fea8-42ab-b191-21b4a3cf98da",

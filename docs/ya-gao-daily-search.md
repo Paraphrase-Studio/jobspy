@@ -22,17 +22,35 @@ includes Finland, UK, France, Germany, Sweden, Switzerland, Canada, China, USA,
 Singapore, Australia, India, UAE, Brazil and South Africa. It is not every country.
 
 The runner uses the repository's Python `jobspy.scrape_jobs()` API, requesting
-descriptions. Each search runs in a separate subprocess with a 60-second deadline.
+descriptions. Each search runs in a separate subprocess.
 The configuration retains 33 original searches and expands `role_searches` into
 eleven role queries across 15 markets: **198 searches**, with 10 results per search,
 a seven-day discovery window, one worker and five seconds between searches. Each
 role search accepts both internships and full-time listings; there is no source-level
 employment-type restriction. A dedicated LLM research-intern search remains in each
-original market. The whole cron invocation has a 240-minute deadline, and each
-search has a 60-second subprocess deadline. The expanded worst-case collection
-budget is approximately 215 minutes, leaving time for Linear synchronization.
-HTTP failures, source errors, detail-fetch
-warnings and deadlines remain in the per-run reports. Rate limits are not bypassed.
+original market. The cron deadline is 240 minutes. With 56 LinkedIn workers at
+75 seconds, 142 Indeed workers at 60 seconds and 198 five-second pauses, collection
+can take about 229 minutes before publication and other overhead.
+
+The profile's `linkedin_rate_control` applies to LinkedIn-only searches. The runner
+spaces search and detail requests at least five seconds apart. Successful details
+are cached for 24 hours by job ID, description format and country setting.
+Duplicate URLs retain a substantive description if a later record falls below
+the profile's minimum length. This duplicate rule applies to all daily profiles.
+
+A 429 stops further LinkedIn requests in the worker without retrying. Remaining
+cards can still use cached details. The cooldown lasts at least 300 seconds or
+longer if requested by `Retry-After`. Searches encountered during cooldown are
+skipped and reported, without a catch-up pass. After three consecutive throttled
+searches, LinkedIn is suspended for the rest of the run. A completed search
+without a source error or 429 resets the streak. Indeed continues independently.
+
+Manual and scheduled runs share `linkedin.sqlite3` under the profile output
+directory, protected by the existing run lock. Keep this file between runs.
+Check `source-reports.json` for `linkedin_control` request, cache hit and skipped
+detail counts, plus the pause reason when applicable. The triggering detail
+failure is recorded separately in warnings. A skipped search has zero requests
+and a source error.
 
 Strong-match ticket creation requires a substantive description, AI/ML relevance, at
 least two matching technical topics and a score of at least six. Research/scientist
